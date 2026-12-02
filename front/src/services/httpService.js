@@ -1,7 +1,16 @@
 import axios from "axios";
 
+/**
+ * Browser  → NEXT_PUBLIC_API_URL (relative "/api", proxied by Next.js to the backend).
+ * Server   → BACKEND_URL (absolute URL of the backend; Node needs an absolute URL).
+ */
+const isServer = typeof window === "undefined";
+const baseURL = isServer
+  ? process.env.BACKEND_URL || process.env.NEXT_PUBLIC_API_URL
+  : process.env.NEXT_PUBLIC_API_URL;
+
 const app = axios.create({
-  baseURL: process.env.NEXT_PUBLIC_API_URL,
+  baseURL,
   withCredentials: true,
 });
 
@@ -14,13 +23,13 @@ app.interceptors.response.use(
   (res) => res,
   async (err) => {
     const originalConfig = err.config;
-    if (err.response.status === 401 && !originalConfig._retry) {
+    // `err.response` is undefined on network errors – don't turn those into a TypeError.
+    if (err.response?.status === 401 && !originalConfig._retry) {
       originalConfig._retry = true;
       try {
-        const { data } = await axios.get(
-          `${process.env.NEXT_PUBLIC_API_URL}/user/refresh-token`,
-          { withCredentials: true }
-        );
+        const { data } = await axios.get(`${baseURL}/user/refresh-token`, {
+          withCredentials: true,
+        });
         if (data) return app(originalConfig);
       } catch (error) {
         return Promise.reject(error);

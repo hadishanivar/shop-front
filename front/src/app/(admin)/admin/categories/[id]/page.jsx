@@ -2,8 +2,8 @@
 
 import { useParams } from "next/navigation";
 
-function page() {
+function Page() {
   const { id } = useParams();
   return <div>page</div>;
 }
-export default page;
+export default Page;

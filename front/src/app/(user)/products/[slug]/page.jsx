@@ -1,15 +1,26 @@
-import { getOneProdcutBySlug, getProducts } from "@/services/productService";
+import { getOneProdcutBySlug } from "@/services/productService";
+import { notFound } from "next/navigation";
 import AddToCart from "./AddToCart";
 import {
   toPersianNumbers,
   toPersianNumbersWithComma,
 } from "@/utils/toPersianNumbers";
-export const dynamic = "force-static"; // SSG or {cache : "force-cache"}
-export const dynamicParams = false;
 
-async function page({ params }) {
+// Products are created from the admin panel at runtime, so their pages are rendered
+// per request (SSR) instead of being pre-built at `next build` time.
+export const dynamic = "force-dynamic";
+
+async function Page({ params }) {
   const { slug } = params;
-  const { product } = await getOneProdcutBySlug(slug);
+
+  let product;
+  try {
+    ({ product } = await getOneProdcutBySlug(slug));
+  } catch (error) {
+    console.error("[product] could not load product:", error?.message);
+  }
+  if (!product) notFound();
+
   return (
     <div>
       <h1 className="font-bold text-2xl mb-6">{product.title}</h1>
@@ -34,12 +45,4 @@ async function page({ params }) {
     </div>
   );
 }
-export default page;
-
-export async function generateStaticParams() {
-  const { products } = await getProducts();
-
-  return products.map((product) => ({
-    slug: product.slug,
-  }));
-}
+export default Page;

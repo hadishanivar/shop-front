@@ -51,7 +51,7 @@ function CouponListTable({ coupons }) {
                   <div className="space-y-2 flex flex-col items-start">
                     {coupon.productIds.map((p) => {
                       return (
-                        <span className="badge badge--secondary">
+                        <span className="badge badge--secondary" key={p._id}>
                           {p.title}
                         </span>
                       );

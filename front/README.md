@@ -1,3 +1,9 @@
+# shop-front (Next.js storefront)
+
+> **Server deployment / اجرای روی سرور:** see [`../README.md`](../README.md) — environment
+> variables (`NEXT_PUBLIC_API_URL`, `BACKEND_URL`), the `/api` proxy, Docker and VPS setup.
+> The demo API the app talks to locally lives in [`../mock-api`](../mock-api).
+
 This is a [Next.js](https://nextjs.org/) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
 
 ## Getting Started

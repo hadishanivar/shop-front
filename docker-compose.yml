@@ -1,0 +1,41 @@
+# ---------------------------------------------------------------------------
+# shop-front – Next.js storefront + API
+#
+#   docker compose up -d --build          # → http://localhost:3000
+#   docker compose logs -f frontend
+#   docker compose down
+#
+# `backend` is the bundled mock API (./mock-api) so the whole stack runs out of the
+# box. To use your real backend instead, set BACKEND_URL to its address (an external
+# URL, or the name of another compose service) and remove the `backend` service:
+#
+#   BACKEND_URL=https://api.example.com/api docker compose up -d --build frontend
+# ---------------------------------------------------------------------------
+
+services:
+  frontend:
+    build:
+      context: ./front
+      args:
+        # Browser → same-origin "/api", proxied by Next.js to BACKEND_URL (next.config.js).
+        NEXT_PUBLIC_API_URL: /api
+        # Backend *as seen from this container*: compose service name, host.docker.internal, or a URL.
+        BACKEND_URL: ${BACKEND_URL:-http://backend:5000/api}
+    environment:
+      HOSTNAME: 0.0.0.0
+      PORT: 3000
+      BACKEND_URL: ${BACKEND_URL:-http://backend:5000/api}
+    ports:
+      - "${FRONTEND_PORT:-3000}:3000"
+    depends_on:
+      - backend
+    restart: unless-stopped
+
+  backend:
+    build: ./mock-api
+    environment:
+      HOST: 0.0.0.0
+      PORT: 5000
+    expose:
+      - "5000"
+    restart: unless-stopped
