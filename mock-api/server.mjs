@@ -157,7 +157,8 @@ function seed() {
       discount,
       offPrice,
       countInStock: toNumber(p.stock, 0),
-      imageLink: p.imageLink || "",
+      // Seeded products use the built-in SVG illustrations served by this mock (see productSvg).
+      imageLink: p.imageLink || `/api/img/${p.slug}.svg`,
       tags: p.tags || [],
       category: category._id,
       likes,
@@ -638,6 +639,20 @@ route(
   { admin: true }
 );
 
+route(
+  "GET",
+  "/admin/user/:id",
+  (ctx) => {
+    const u = users.get(ctx.params.id);
+    if (!u) throw notFound("کاربری یافت نشد");
+    return {
+      user: serializeUser(u),
+      payments: payments.filter((p) => p.user === u._id).map((p) => serializePayment(p)),
+    };
+  },
+  { admin: true }
+);
+
 // ---- products (public) ----
 route("GET", "/product/list", (ctx) => {
   const q = ctx.query;
@@ -1037,6 +1052,45 @@ route(
 );
 
 // ---------------------------------------------------------------------------
+// Product illustrations (SVG) – so the storefront has images without external hosts
+// ---------------------------------------------------------------------------
+const ICONS = {
+  laptop: '<rect x="-80" y="-62" width="160" height="104" rx="10"/><path d="M-100 42 h200 l18 22 h-236 z"/>',
+  mobile: '<rect x="-46" y="-82" width="92" height="164" rx="18"/><path d="M-14 62 h28"/>',
+  headphone:
+    '<path d="M-72 22 v-34 a72 72 0 0 1 144 0 v34"/><rect x="-88" y="8" width="32" height="64" rx="12"/><rect x="56" y="8" width="32" height="64" rx="12"/>',
+  smartwatch:
+    '<rect x="-46" y="-52" width="92" height="104" rx="24"/><path d="M-30 -52 v-42 h60 v42"/><path d="M-30 52 v42 h60 v-42"/>',
+  generic: '<path d="M0 -62 L62 -31 V31 L0 62 L-62 31 V-31 Z"/><path d="M-62 -31 L0 0 L62 -31 M0 0 V62"/>',
+};
+
+function productSvg(product) {
+  const category = product ? populateCategory(product.category).englishTitle : "";
+  const icon = ICONS[category] || ICONS.generic;
+  const brand = String(product?.brand || "shop").replace(/[<>&"]/g, "");
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" width="400" height="300" role="img" aria-label="${brand}">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#e9edff"/><stop offset="1" stop-color="#c9d3ff"/>
+    </linearGradient>
+  </defs>
+  <rect width="400" height="300" fill="url(#bg)"/>
+  <g fill="none" stroke="#2a2d53" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" transform="translate(200 128)">${icon}</g>
+  <text x="200" y="262" text-anchor="middle" font-family="system-ui, -apple-system, Segoe UI, Roboto, sans-serif" font-size="24" font-weight="700" fill="#2a2d53">${brand}</text>
+</svg>`;
+}
+
+function sendSvg(req, res, svg) {
+  res.writeHead(200, {
+    "Content-Type": "image/svg+xml; charset=utf-8",
+    "Content-Length": Buffer.byteLength(svg),
+    "Cache-Control": "public, max-age=3600",
+    ...corsHeaders(req),
+  });
+  res.end(svg);
+}
+
+// ---------------------------------------------------------------------------
 // HTTP server
 // ---------------------------------------------------------------------------
 const server = http.createServer(async (req, res) => {
@@ -1063,6 +1117,14 @@ const server = http.createServer(async (req, res) => {
 
     if (!url.pathname.startsWith(`${PREFIX}/`)) throw notFound("مسیر API یافت نشد");
     const path = url.pathname.slice(PREFIX.length);
+
+    // Product illustrations: /api/img/<slug>.svg (also used by the seeded products' imageLink).
+    if (req.method === "GET" && path.startsWith("/img/")) {
+      const slug = decodeURIComponent(path.slice(5)).replace(/\.svg$/i, "");
+      const product = [...products.values()].find((p) => p.slug === slug);
+      sendSvg(req, res, productSvg(product));
+      return;
+    }
 
     const match = routes.find((r) => r.method === req.method && r.regex.test(path));
     if (!match) {

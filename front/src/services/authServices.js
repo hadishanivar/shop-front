@@ -31,3 +31,7 @@ export function logout() {
 export function getAllUsers() {
   return http.get("/admin/user/list").then(({ data }) => data.data);
 }
+
+export function getUserById(id) {
+  return http.get(`/admin/user/${id}`).then(({ data }) => data.data);
+}

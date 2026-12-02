@@ -1,4 +1,5 @@
 "use client";
+import { getErrorMessage } from "@/utils/errors";
 import TextField from "@/common/TextField";
 import { completeProfile } from "@/services/authServices";
 import { useMutation } from "@tanstack/react-query";
@@ -20,7 +21,7 @@ function CompleteProfile() {
       toast.success(message);
       router.push("/");
     } catch (error) {
-      toast.error(error?.response?.data?.message);
+      toast.error(getErrorMessage(error));
     }
   };
   return (

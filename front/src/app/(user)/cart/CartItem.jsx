@@ -1,4 +1,5 @@
 "use client";
+import { getErrorMessage } from "@/utils/errors";
 import { useAddToCart, useDecrementFromCart } from "@/hooks/useCart";
 import {
   toPersianNumbers,
@@ -19,9 +20,7 @@ function CartItem({ cartItem }) {
       toast.success(message);
       queryClient.invalidateQueries({ queryKey: ["get-user"] });
     } catch (error) {
-      if (error?.response?.data) {
-        toast.error(error.response.data.message);
-      }
+      toast.error(getErrorMessage(error));
     }
   };
 
@@ -31,9 +30,7 @@ function CartItem({ cartItem }) {
       toast.success(message);
       queryClient.invalidateQueries({ queryKey: ["get-user"] });
     } catch (error) {
-      if (error?.response?.data) {
-        toast.error(error.response.data.message);
-      }
+      toast.error(getErrorMessage(error));
     }
   };
 

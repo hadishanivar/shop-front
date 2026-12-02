@@ -1,4 +1,5 @@
 "use client";
+import { getErrorMessage } from "@/utils/errors";
 import Loading from "@/common/Loading";
 import ProductForm from "@/components/ProductForm";
 import { useGetCategories } from "@/hooks/useCategories";
@@ -50,7 +51,7 @@ function Page() {
       router.push("/admin/products");
       toast.success(message);
     } catch (error) {
-      toast.error(error?.response?.data?.message);
+      toast.error(getErrorMessage(error));
     }
   };
 

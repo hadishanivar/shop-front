@@ -1,3 +1,4 @@
+import { getErrorMessage } from "@/utils/errors";
 import Loading from "@/common/Loading";
 import { createPayment } from "@/services/paymentService";
 import { toPersianNumbersWithComma } from "@/utils/toPersianNumbers";
@@ -15,9 +16,7 @@ function CartSummary({ payDetail }) {
       toast.success(message);
       queryClient.invalidateQueries({ queryKey: ["get-user"] });
     } catch (error) {
-      if (error?.response?.data) {
-        toast.error(error.response.data.message);
-      }
+      toast.error(getErrorMessage(error));
     }
   };
 

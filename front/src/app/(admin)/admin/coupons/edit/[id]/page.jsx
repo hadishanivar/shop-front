@@ -1,5 +1,6 @@
 "use client";
 
+import { getErrorMessage } from "@/utils/errors";
 import Loading from "@/common/Loading";
 import CouponForm from "@/components/CouponForm";
 import { useGetOneCoupon, useUpdateCoupon } from "@/hooks/useCoupons";
@@ -40,11 +41,10 @@ function Page() {
       toast.success(message);
       router.push("/admin/coupons");
     } catch (error) {
-      toast.error(error?.response?.data?.message);
+      toast.error(getErrorMessage(error));
     }
   };
 
-  console.log(coupon);
   useEffect(() => {
     if (coupon) {
       setType(coupon.type);

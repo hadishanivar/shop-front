@@ -1,4 +1,5 @@
 "use client";
+import { getErrorMessage } from "@/utils/errors";
 import { useGetProducts } from "@/hooks/useProducts";
 import { useState } from "react";
 import { useAddNewCoupon } from "@/hooks/useCoupons";
@@ -35,7 +36,7 @@ export default function Page() {
       toast.success(message);
       router.push("/admin/coupons");
     } catch (error) {
-      toast.error(error?.response?.data?.message);
+      toast.error(getErrorMessage(error));
     }
   };
 

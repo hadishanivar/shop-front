@@ -1,5 +1,6 @@
 "use client";
 
+import { getErrorMessage } from "@/utils/errors";
 import Loading from "@/common/Loading";
 import TextField from "@/common/TextField";
 import { useGetUser } from "@/hooks/useAuth";
@@ -30,7 +31,7 @@ function MePage() {
       queryClient.invalidateQueries({ queryKey: ["get-user"] });
       toast.success(message);
     } catch (error) {
-      toast.error(error?.response?.data?.message);
+      toast.error(getErrorMessage(error));
     }
   };
   

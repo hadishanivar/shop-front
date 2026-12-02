@@ -1,8 +1,9 @@
 import { userPaymentTHeads } from "@/constants/tableHeads";
+import PaymentStatus from "@/components/PaymentStatus";
 import { toLocalDateStringShort } from "@/utils/toLocalDate";
 import { toPersianNumbersWithComma } from "@/utils/toPersianNumbers";
 
-function PaymentTable({ payments }) {
+function PaymentTable({ payments = [] }) {
   return (
     <div className="shadow-sm overflow-auto my-8">
       <table className="border-collapse table-auto w-full min-w-[800px] text-sm">
@@ -49,11 +50,7 @@ function PaymentTable({ payments }) {
                   {toLocalDateStringShort(payment.createdAt)}
                 </td>
                 <td className="table__td">
-                  {payment.status === "COMPLETED" ? (
-                    <span className="badge badge--success">موفق</span>
-                  ) : (
-                    <span className="badge badge--error">ناموفق</span>
-                  )}
+                  <PaymentStatus status={payment.status} />
                 </td>
               </tr>
             );

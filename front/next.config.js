@@ -14,6 +14,14 @@
 const DEFAULT_BACKEND_URL = "http://localhost:5000/api";
 const backendUrl = process.env.BACKEND_URL || DEFAULT_BACKEND_URL;
 
+const securityHeaders = [
+  { key: "X-Content-Type-Options", value: "nosniff" },
+  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+  { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
+  // X-Frame-Options is intentionally NOT set so the app can be embedded in previews/iframes;
+  // add `SAMEORIGIN` here (or in your reverse proxy) if that is not desired.
+];
+
 const nextConfig = {
   reactStrictMode: true,
   // Self-contained production server (.next/standalone/server.js) – used by the Dockerfile.
@@ -29,6 +37,15 @@ const nextConfig = {
       {
         source: "/api/:path*",
         destination: `${backendUrl}/:path*`,
+      },
+    ];
+  },
+
+  async headers() {
+    return [
+      {
+        source: "/:path*",
+        headers: securityHeaders,
       },
     ];
   },

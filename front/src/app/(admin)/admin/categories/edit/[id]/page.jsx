@@ -1,5 +1,6 @@
 "use client";
 
+import { getErrorMessage } from "@/utils/errors";
 import Loading from "@/common/Loading";
 import CategoryForm, { categoryTypes } from "@/components/CategoryForm";
 import { useGetCategoryById, useUpdateCategory } from "@/hooks/useCategories";
@@ -42,7 +43,7 @@ function Page() {
       toast.success(message);
       router.push("/admin/categories");
     } catch (error) {
-      toast.error(error?.response?.data?.message);
+      toast.error(getErrorMessage(error));
     }
   };
 

@@ -1,6 +1,7 @@
 "use client";
 
 
+import { getErrorMessage } from "@/utils/errors";
 import ProductForm from "@/components/ProductForm";
 import { useGetCategories } from "@/hooks/useCategories";
 import { useAddProduct } from "@/hooks/useProducts";
@@ -42,7 +43,7 @@ function AddProductPage() {
       router.push("/admin/products");
       toast.success(message);
     } catch (error) {
-      toast.error(error?.response?.data?.message);
+      toast.error(getErrorMessage(error));
     }
   };
 

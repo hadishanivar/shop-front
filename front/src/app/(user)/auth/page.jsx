@@ -1,4 +1,5 @@
 "use client";
+import { getErrorMessage } from "@/utils/errors";
 import { useEffect, useState } from "react";
 import SendOTPFrom from "./SendOTPFrom";
 import { toast } from "react-hot-toast";
@@ -41,7 +42,7 @@ function AuthPage() {
       setTime(RESEND_TIME);
       setOtp("");
     } catch (error) {
-      toast.error(error?.response?.data?.message);
+      toast.error(getErrorMessage(error));
     }
   };
   const checkOtpHandler = async (e) => {
@@ -58,7 +59,7 @@ function AuthPage() {
       // push -> /complete-profile
       // isActive -> / : /complete-profile
     } catch (error) {
-      toast.error(error?.response?.data?.message);
+      toast.error(getErrorMessage(error));
     }
   };
 

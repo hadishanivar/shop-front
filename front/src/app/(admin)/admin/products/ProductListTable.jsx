@@ -1,3 +1,4 @@
+import { getErrorMessage } from "@/utils/errors";
 import { productListTableTHeads } from "@/constants/tableHeads";
 import Link from "next/link";
 import { RiEdit2Line } from "react-icons/ri";
@@ -17,7 +18,7 @@ function ProductListTable({ products }) {
       toast.success(message);
       queryClient.invalidateQueries({ queryKey: ["get-products"] });
     } catch (error) {
-      toast.error(error?.respone?.data?.message);
+      toast.error(getErrorMessage(error));
     }
   };
   return (

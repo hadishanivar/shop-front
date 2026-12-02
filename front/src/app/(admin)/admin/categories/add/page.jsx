@@ -1,5 +1,6 @@
 "use client";
 
+import { getErrorMessage } from "@/utils/errors";
 import { useState } from "react";
 import { useAddCategory } from "@/hooks/useCategories";
 import { toast } from "react-hot-toast";
@@ -29,7 +30,7 @@ function Page() {
       toast.success(message);
       router.push("/admin/categories");
     } catch (error) {
-      toast.error(error?.response?.data?.message);
+      toast.error(getErrorMessage(error));
     }
   };
   return (

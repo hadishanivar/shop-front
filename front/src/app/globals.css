@@ -33,7 +33,7 @@
   }
 }
 
-/* @layer components {
+@layer components {
   .textField__input {
     @apply w-full py-3 px-4 rounded-xl bg-gray-100 text-secondary-900 border border-gray-100 outline-none duration-200 transition-all ease-in-out hover:border-primary-300 focus:outline-none focus:border-primary-300 focus:shadow-input-focus focus:bg-white;
   }
@@ -64,7 +64,7 @@
   .badge--error {
     @apply bg-rose-600 text-white;
   }
-} */
+}
 
 html,
 body {
@@ -72,6 +72,5 @@ body {
   margin: 0;
   font-family: var(--vazir-font);
   min-height: 100vh;
-  user-select: none;
   background-color: var(--background-app-rgb);
 }

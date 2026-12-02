@@ -6,8 +6,8 @@
 #   docker compose down
 #
 # `backend` is the bundled mock API (./mock-api) so the whole stack runs out of the
-# box. To use your real backend instead, set BACKEND_URL to its address (an external
-# URL, or the name of another compose service) and remove the `backend` service:
+# box. To use your real backend instead, point BACKEND_URL at it (an external URL or the
+# name of another compose service) and remove the `backend` service:
 #
 #   BACKEND_URL=https://api.example.com/api docker compose up -d --build frontend
 # ---------------------------------------------------------------------------
@@ -28,7 +28,14 @@ services:
     ports:
       - "${FRONTEND_PORT:-3000}:3000"
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
     restart: unless-stopped
 
   backend:
@@ -38,4 +45,10 @@ services:
       PORT: 5000
     expose:
       - "5000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:5000/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
     restart: unless-stopped
