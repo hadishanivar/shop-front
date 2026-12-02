@@ -1,11 +1,27 @@
 "use client";
 
 import { useGetUser } from "@/hooks/useAuth";
+import { logout } from "@/services/authServices";
+import { getErrorMessage } from "@/utils/errors";
+import { toPersianNumbers } from "@/utils/toPersianNumbers";
 import Link from "next/link";
+import { toast } from "react-hot-toast";
+import { HiOutlineLogout } from "react-icons/hi";
 
 function Header() {
-  const { data, error, isLoading } = useGetUser();
+  const { data, isLoading } = useGetUser();
   const { user, cart } = data || {};
+
+  const logoutHandler = async () => {
+    try {
+      await logout();
+      document.location.href = "/";
+    } catch (error) {
+      toast.error(getErrorMessage(error, "خروج از حساب کاربری انجام نشد."));
+    }
+  };
+
+  const cartCount = cart?.payDetail?.productIds?.length ?? 0;
 
   return (
     <header
@@ -14,7 +30,7 @@ function Header() {
       }`}
     >
       <nav>
-        <ul className="flex items-center  justify-between py-2 container xl:max-w-screen-xl">
+        <ul className="flex items-center justify-between py-2 container xl:max-w-screen-xl">
           <li>
             <Link className="block py-2" href="/">
               خانه
@@ -37,11 +53,21 @@ function Header() {
           </li>
           <li>
             <Link className="block py-2" href="/cart">
-              سبد خرید ({cart ? cart.payDetail.productIds.length : 0})
+              سبد خرید ({toPersianNumbers(cartCount)})
             </Link>
           </li>
           {user ? (
-            <span>{user.name}</span>
+            <li className="flex items-center gap-x-4">
+              <span className="font-bold">{user.name}</span>
+              <button
+                onClick={logoutHandler}
+                className="flex items-center gap-x-1 text-secondary-500 hover:text-rose-600"
+                title="خروج از حساب کاربری"
+              >
+                <HiOutlineLogout className="w-5 h-5" />
+                <span>خروج</span>
+              </button>
+            </li>
           ) : (
             <li>
               <Link className="block py-2" href="/auth">

@@ -1,21 +1,25 @@
 import { toStringCookies } from "./toStringCookies";
 
+/**
+ * Runs in the middleware (server side) – needs an absolute backend URL.
+ * Returns the signed-in user, or null when logged out / backend unreachable
+ * (so the middleware redirects to /auth instead of crashing with a 500).
+ */
 export default async function middlewareAuth(req) {
-  // let strCookie = "";
-  // req.cookies.getAll().forEach((item) => {
-  //   strCookie += `${item?.name}=${item?.value}; `;
-  // });
+  const baseURL = process.env.BACKEND_URL || process.env.NEXT_PUBLIC_API_URL;
 
-  const { data } = await fetch(
-    `${process.env.NEXT_PUBLIC_API_URL}/user/profile`,
-    {
+  try {
+    const res = await fetch(`${baseURL}/user/profile`, {
       method: "GET",
       credentials: "include",
       headers: {
         Cookie: toStringCookies(req.cookies),
       },
-    }
-  ).then((res) => res.json());
-  const { user } = data || {};
-  return user;
+    });
+    const json = await res.json();
+    const { user } = json?.data || {};
+    return user || null;
+  } catch (error) {
+    return null;
+  }
 }

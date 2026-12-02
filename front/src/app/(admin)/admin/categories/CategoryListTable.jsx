@@ -1,3 +1,4 @@
+import { getErrorMessage } from "@/utils/errors";
 import { categoryListTableTHeads } from "@/constants/tableHeads";
 import { useRemoveCategory } from "@/hooks/useCategories";
 import { useQueryClient } from "@tanstack/react-query";
@@ -16,7 +17,7 @@ function CategoryListTable({ categories }) {
       toast.success(message);
       queryClient.invalidateQueries({ queryKey: ["get-categories"] });
     } catch (error) {
-      toast.error(error?.respone?.data?.message);
+      toast.error(getErrorMessage(error));
     }
   };
 

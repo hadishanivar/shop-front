@@ -1,4 +1,5 @@
 "use client";
+import { getErrorMessage } from "@/utils/errors";
 import Loading from "@/common/Loading";
 import ProductForm from "@/components/ProductForm";
 import { useGetCategories } from "@/hooks/useCategories";
@@ -20,7 +21,7 @@ const includesProductKey = [
   "imageLink",
 ];
 
-function page() {
+function Page() {
   const { id } = useParams();
   const { data, isLoading: isLoadingProduct } = useGetProductById(id);
   const { product } = data || {};
@@ -50,7 +51,7 @@ function page() {
       router.push("/admin/products");
       toast.success(message);
     } catch (error) {
-      toast.error(error?.response?.data?.message);
+      toast.error(getErrorMessage(error));
     }
   };
 
@@ -80,4 +81,4 @@ function page() {
     </div>
   );
 }
-export default page;
+export default Page;

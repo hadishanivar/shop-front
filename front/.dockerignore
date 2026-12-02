@@ -1,0 +1,15 @@
+# Everything not needed inside the image (keeps builds fast and cached).
+node_modules
+.next
+out
+build
+coverage
+.git
+.gitignore
+.env*.local
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+Dockerfile
+.dockerignore
+README.md

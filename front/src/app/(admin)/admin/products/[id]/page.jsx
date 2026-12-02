@@ -4,7 +4,7 @@ import Loading from "@/common/Loading";
 import { useGetProductById } from "@/hooks/useProducts";
 import { useParams } from "next/navigation";
 
-function page() {
+function Page() {
   const { id } = useParams();
   const { data, isLoading } = useGetProductById(id);
   const { product } = data || {};
@@ -17,4 +17,4 @@ function page() {
     </div>
   );
 }
-export default page;
+export default Page;

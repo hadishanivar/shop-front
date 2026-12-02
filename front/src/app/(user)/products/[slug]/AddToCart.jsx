@@ -1,5 +1,6 @@
 "use client";
 
+import { getErrorMessage } from "@/utils/errors";
 import Loading from "@/common/Loading";
 import { useGetUser } from "@/hooks/useAuth";
 import { useAddToCart } from "@/hooks/useCart";
@@ -27,9 +28,7 @@ function AddToCart({ product }) {
       toast.success(message);
       queryClient.invalidateQueries({ queryKey: ["get-user"] });
     } catch (error) {
-      if (error?.response?.data) {
-        toast.error(error.response.data.message);
-      }
+      toast.error(getErrorMessage(error));
     }
   };
 
@@ -38,9 +37,13 @@ function AddToCart({ product }) {
     return user.cart?.products.some((p) => p.productId === product._id);
   };
 
+  const outOfStock = Number(product.countInStock) === 0;
+
   return (
     <div>
-      {isInCart(user, product) ? (
+      {outOfStock ? (
+        <span className="badge badge--error">ناموجود</span>
+      ) : isInCart(user, product) ? (
         <Link href="/cart" className="text-primary-900 font-bold">
           ادامه سفارش
         </Link>

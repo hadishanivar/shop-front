@@ -1,5 +1,6 @@
 "use client";
 
+import { getErrorMessage } from "@/utils/errors";
 import { likeProduct } from "@/services/productService";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { toast } from "react-hot-toast";
@@ -14,7 +15,7 @@ function LikeProduct({ product }) {
       toast.success(message);
       router.refresh(pathname + "?" + searchParams.toString());
     } catch (error) {
-      toast.error(error?.response?.data?.message);
+      toast.error(getErrorMessage(error));
     }
   };
 

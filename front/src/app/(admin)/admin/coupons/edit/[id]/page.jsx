@@ -1,5 +1,6 @@
 "use client";
 
+import { getErrorMessage } from "@/utils/errors";
 import Loading from "@/common/Loading";
 import CouponForm from "@/components/CouponForm";
 import { useGetOneCoupon, useUpdateCoupon } from "@/hooks/useCoupons";
@@ -8,7 +9,7 @@ import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
 
-function page() {
+function Page() {
   const { id } = useParams();
   const { isLoading, data } = useGetOneCoupon(id);
   const { coupon } = data || {};
@@ -40,11 +41,10 @@ function page() {
       toast.success(message);
       router.push("/admin/coupons");
     } catch (error) {
-      toast.error(error?.response?.data?.message);
+      toast.error(getErrorMessage(error));
     }
   };
 
-  console.log(coupon);
   useEffect(() => {
     if (coupon) {
       setType(coupon.type);
@@ -79,4 +79,4 @@ function page() {
     </div>
   );
 }
-export default page;
+export default Page;

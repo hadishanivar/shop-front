@@ -1,4 +1,5 @@
 "use client";
+import { getErrorMessage } from "@/utils/errors";
 import { useGetProducts } from "@/hooks/useProducts";
 import { useState } from "react";
 import { useAddNewCoupon } from "@/hooks/useCoupons";
@@ -6,7 +7,7 @@ import { toast } from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import CouponForm from "@/components/CouponForm";
 
-export default function page() {
+export default function Page() {
   const { data } = useGetProducts();
   const { products } = data || {};
   const [formData, setFormData] = useState({
@@ -35,7 +36,7 @@ export default function page() {
       toast.success(message);
       router.push("/admin/coupons");
     } catch (error) {
-      toast.error(error?.response?.data?.message);
+      toast.error(getErrorMessage(error));
     }
   };
 

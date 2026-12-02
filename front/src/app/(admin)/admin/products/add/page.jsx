@@ -1,6 +1,7 @@
 "use client";
 
 
+import { getErrorMessage } from "@/utils/errors";
 import ProductForm from "@/components/ProductForm";
 import { useGetCategories } from "@/hooks/useCategories";
 import { useAddProduct } from "@/hooks/useProducts";
@@ -8,7 +9,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "react-hot-toast";
 
-function addProductPage() {
+function AddProductPage() {
   const { isLoading, mutateAsync } = useAddProduct();
   const { data } = useGetCategories();
   const { categories } = data || {};
@@ -42,7 +43,7 @@ function addProductPage() {
       router.push("/admin/products");
       toast.success(message);
     } catch (error) {
-      toast.error(error?.response?.data?.message);
+      toast.error(getErrorMessage(error));
     }
   };
 
@@ -62,4 +63,4 @@ function addProductPage() {
     </div>
   );
 }
-export default addProductPage;
+export default AddProductPage;

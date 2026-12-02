@@ -6,7 +6,7 @@ import ProductListTable from "./ProductListTable";
 import Link from "next/link";
 import { HiPlusCircle } from "react-icons/hi";
 
-function page() {
+function Page() {
   const { data, isLoading } = useGetProducts();
   const { products } = data || {};
 
@@ -27,7 +27,7 @@ function page() {
     </div>
   );
 }
-export default page;
+export default Page;
 
 // add
 // edit (update)

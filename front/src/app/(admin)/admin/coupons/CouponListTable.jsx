@@ -1,3 +1,4 @@
+import { getErrorMessage } from "@/utils/errors";
 import { couponListTableTHeads } from "@/constants/tableHeads";
 import { useRemoveCoupon } from "@/hooks/useCoupons";
 import { toLocalDateStringShort } from "@/utils/toLocalDate";
@@ -17,7 +18,7 @@ function CouponListTable({ coupons }) {
       toast.success(message);
       queryClient.invalidateQueries({ queryKey: ["get-coupons"] });
     } catch (error) {
-      toast.error(error?.respone?.data?.message);
+      toast.error(getErrorMessage(error));
     }
   };
 
@@ -51,7 +52,7 @@ function CouponListTable({ coupons }) {
                   <div className="space-y-2 flex flex-col items-start">
                     {coupon.productIds.map((p) => {
                       return (
-                        <span className="badge badge--secondary">
+                        <span className="badge badge--secondary" key={p._id}>
                           {p.title}
                         </span>
                       );

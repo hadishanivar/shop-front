@@ -1,12 +1,13 @@
 "use client";
 
+import { getErrorMessage } from "@/utils/errors";
 import { useState } from "react";
 import { useAddCategory } from "@/hooks/useCategories";
 import { toast } from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import CategoryForm from "@/components/CategoryForm";
 
-function page() {
+function Page() {
   const [category, setCategory] = useState({
     title: "",
     description: "",
@@ -29,7 +30,7 @@ function page() {
       toast.success(message);
       router.push("/admin/categories");
     } catch (error) {
-      toast.error(error?.response?.data?.message);
+      toast.error(getErrorMessage(error));
     }
   };
   return (
@@ -46,4 +47,4 @@ function page() {
     </div>
   );
 }
-export default page;
+export default Page;

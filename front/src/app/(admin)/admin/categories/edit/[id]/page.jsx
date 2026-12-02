@@ -1,5 +1,6 @@
 "use client";
 
+import { getErrorMessage } from "@/utils/errors";
 import Loading from "@/common/Loading";
 import CategoryForm, { categoryTypes } from "@/components/CategoryForm";
 import { useGetCategoryById, useUpdateCategory } from "@/hooks/useCategories";
@@ -9,7 +10,7 @@ import { useEffect, useState } from "react";
 import { toast } from "react-hot-toast";
 const includesCategoryKey = ["title", "englishTitle", "description"];
 
-function page() {
+function Page() {
   const { id } = useParams();
   const { data, isLoading: isLoadingCategory } = useGetCategoryById(id);
   const { category } = data || {};
@@ -42,7 +43,7 @@ function page() {
       toast.success(message);
       router.push("/admin/categories");
     } catch (error) {
-      toast.error(error?.response?.data?.message);
+      toast.error(getErrorMessage(error));
     }
   };
 
@@ -61,4 +62,4 @@ function page() {
     </div>
   );
 }
-export default page;
+export default Page;
